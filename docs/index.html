@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин эко-продуктов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        :root {
+            --primary: #2E7D32;
+            --primary-dark: #1B5E20;
+            --secondary: #FF9800;
+            --light: #F5F5F5;
+            --dark: #212121;
+            --gray: #757575;
+            --border: #E0E0E0;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 20px;
+            position: relative;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        /* Sidebar Filters */
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+        }
+        
+        .filters-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .filter-option input {
+            margin: 0;
+        }
+        
+        .price-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .price-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        
+        .filter-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        
+        .filter-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Products Section */
+        .products-section {
+            flex: 1;
+        }
+        
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .sort-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-img {
+            height: 160px;
+            width: 100%;
+            background-color: #e8f5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 48px;
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--secondary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .product-info {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-category {
+            color: var(--gray);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .product-description {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 10px;
+            flex: 1;
+        }
+        
+        .product-price {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .add-to-cart {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .add-to-cart:hover {
+            background: var(--primary-dark);
+        }
+        
+        .wishlist {
+            background: transparent;
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .wishlist:hover, .wishlist.active {
+            background: #ffebee;
+            color: #f44336;
+            border-color: #f44336;
+        }
+        
+        /* Quick View Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+            z-index: 10;
+        }
+        
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 100%;
+            max-width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-sidebar.active {
+            right: 0;
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            background: #e8f5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            background: var(--light);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity {
+            margin: 0 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .remove-item {
+            background: none;
+            border: none;
+            color: #f44336;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .filters-card {
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+            
+            .search-container {
+                order: 3;
+                margin: 15px 0 0;
+                max-width: 100%;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            .cart-sidebar {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .product-img {
+                height: 120px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <span>🌱</span>
+                <span>Магазин эко-продуктов</span>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Поиск продуктов..." id="searchInput">
+                <button class="search-btn" id="searchBtn">🔍</button>
+            </div>
+            
+            <div class="header-actions">
+                <div class="cart-icon" id="cartIcon">
+                    🛒
+                    <span class="cart-count">0</span>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-layout">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar">
+                <div class="filters-card">
+                    <div class="filter-title">
+                        <span>🔍</span>
+                        <span>Поиск и фильтры</span>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="searchFilter">Поиск по названию</label>
+                        <input type="text" class="search-box" id="searchFilter" placeholder="Введите название...">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <div class="filter-title">Категории</div>
+                        <div class="filter-options" id="categoryFilters">
+                            <!-- Categories will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <div class="filter-title">Цена</div>
+                        <div class="price-range">
+                            <input type="number" class="price-input" id="minPrice" placeholder="Мин" min="0">
+                            <span>-</span>
+                            <input type="number" class="price-input" id="maxPrice" placeholder="Макс">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <div class="filter-title">Наличие</div>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" id="inStockFilter" checked>
+                                <span>В наличии</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" id="outOfStockFilter">
+                                <span>Нет в наличии</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <div class="filter-title">Скидки</div>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" id="discountFilter">
+                                <span>Только со скидкой</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button class="filter-btn" id="applyFilters">Применить фильтры</button>
+                    <button class="filter-btn" id="resetFilters" style="background: #757575; margin-top: 10px;">Сбросить фильтры</button>
+                </div>
+                
+                <div class="filters-card">
+                    <div class="filter-title">
+                        <span>📦</span>
+                        <span>Быстрая доставка</span>
+                    </div>
+                    <p style="font-size: 14px; color: var(--gray);">Бесплатная доставка при заказе от 2000₽</p>
+                </div>
+            </aside>
+            
+            <!-- Products Section -->
+            <main class="products-section">
+                <div class="products-header">
+                    <h2 class="section-title">Наши продукты</h2>
+                    <select class="sort-select" id="sortSelect">
+                        <option value="default">По умолчанию</option>
+                        <option value="price_asc">Цена: по возрастанию</option>
+                        <option value="price_desc">Цена: по убыванию</option>
+                        <option value="name_asc">Название: А-Я</option>
+                        <option value="name_desc">Название: Я-А</option>
+                        <option value="popular">По популярности</option>
+                    </select>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be populated by JavaScript -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Корзина</h2>
+            <button class="close-cart" id="closeCart">×</button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be populated by JavaScript -->
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span id="cartTotal">0 ₽</span>
+            </div>
+            
+            <button class="checkout-btn">Оформить заказ</button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Магазин эко-продуктов</h3>
+                    <p>Натуральные эко-продукты для здорового образа жизни. Заботимся о вашем здоровье и окружающей среде.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Категории</h3>
+                    <ul>
+                        <li><a href="#">Овощи</a></li>
+                        <li><a href="#">Фрукты</a></li>
+                        <li><a href="#">Орехи</a></li>
+                        <li><a href="#">Напитки</a></li>
+                        <li><a href="#">Бакалея</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Помощь</h3>
+                    <ul>
+                        <li><a href="#">Оплата</a></li>
+                        <li><a href="#">Доставка</a></li>
+                        <li><a href="#">Возврат</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Контакты</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <ul>
+                        <li>Москва, ул. Экологическая, 15</li>
+                        <li>+7 (495) 123-45-67</li>
+                        <li>info@ecomarket.ru</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 Магазин эко-продуктов. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Данные продуктов
+        const products = [
+            { 
+                id: 1, 
+                name: "Органические яблоки", 
+                price: 250, 
+                category: "fruits", 
+                image: "🍎",
+                description: "Свежие органические яблоки без пестицидов",
+                inStock: true,
+                discount: 0,
+                popular: true
+            },
+            { 
+                id: 2, 
+                name: "Свежая морковь", 
+                price: 180, 
+                category: "vegetables", 
+                image: "🥕",
+                description: "Сочная морковь с местных ферм",
+                inStock: true,
+                discount: 10,
+                popular: false
+            },
+            { 
+                id: 3, 
+                name: "Грецкие орехи", 
+                price: 650, 
+                category: "nuts", 
+                image: "🥜",
+                description: "Натуральные грецкие орехи высшего качества",
+                inStock: true,
+                discount: 0,
+                popular: true
+            },
+            { 
+                id: 4, 
+                name: "Органический мед", 
+                price: 450, 
+                category: "other", 
+                image: "🍯",
+                description: "Натуральный мед с пасеки в экологически чистом районе",
+                inStock: true,
+                discount: 15,
+                popular: false
+            },
+            { 
+                id: 5, 
+                name: "Свежий базилик", 
+                price: 120, 
+                category: "vegetables", 
+                image: "🌿",
+                description: "Ароматный базилик, собранный вручную",
+                inStock: false,
+                discount: 0,
+                popular: false
+            },
+            { 
+                id: 6, 
+                name: "Спелые авокадо", 
+                price: 180, 
+                category: "fruits", 
+                image: "🥑",
+                description: "Спелые авокадо из экологичных хозяйств",
+                inStock: true,
+                discount: 0,
+                popular: true
+            },
+            { 
+                id: 7, 
+                name: "Органический сок", 
+                price: 320, 
+                category: "drinks", 
+                image: "🧃",
+                description: "Натуральный сок без добавления сахара",
+                inStock: true,
+                discount: 5,
+                popular: false
+            },
+            { 
+                id: 8, 
+                name: "Органические яйца", 
+                price: 280, 
+                category: "other", 
+                image: "🥚",
+                description: "Яйца от кур свободного выгула",
+                inStock: true,
+                discount: 0,
+                popular: true
+            },
+            { 
+                id: 9, 
+                name: "Свежие томаты", 
+                price: 220, 
+                category: "vegetables", 
+                image: "🍅",
+                description: "Сочные томаты с органической фермы",
+                inStock: true,
+                discount: 0,
+                popular: false
+            },
+            { 
+                id: 10, 
+                name: "Бананы", 
+                price: 90, 
+                category: "fruits", 
+                image: "🍌",
+                description: "Спелые бананы из экологичных плантаций",
+                inStock: true,
+                discount: 0,
+                popular: true
+            },
+            { 
+                id: 11, 
+                name: "Миндаль", 
+                price: 750, 
+                category: "nuts", 
+                image: "🌰",
+                description: "Отборный миндаль высшего качества",
+                inStock: true,
+                discount: 10,
+                popular: false
+            },
+            { 
+                id: 12, 
+                name: "Зеленый чай", 
+                price: 380, 
+                category: "drinks", 
+                image: "🍵",
+                description: "Органический зеленый чай из экологичных плантаций",
+                inStock: true,
+                discount: 0,
+                popular: true
+            }
+        ];
+
+        // Категории
+        const categories = [
+            { id: 'all', name: 'Все продукты' },
+            { id: 'fruits', name: 'Фрукты' },
+            { id: 'vegetables', name: 'Овощи' },
+            { id: 'nuts', name: 'Орехи' },
+            { id: 'drinks', name: 'Напитки' },
+            { id: 'other', name: 'Другое' }
+        ];
+
+        // Переменные для состояния
+        let cart = [];
+        let filteredProducts = [...products];
+        let currentFilters = {
+            category: 'all',
+            minPrice: null,
+            maxPrice: null,
+            inStock: true,
+            outOfStock: false,
+            discount: false,
+            search: ''
+        };
+        let sortBy = 'default';
+
+        // Элементы DOM
+        const productsGrid = document.getElementById('productsGrid');
+        const cartIcon = document.getElementById('cartIcon');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const closeCart = document.getElementById('closeCart');
+        const overlay = document.getElementById('overlay');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const cartCount = document.querySelector('.cart-count');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const searchInput = document.getElementById('searchInput');
+        const searchFilter = document.getElementById('searchFilter');
+        const minPrice = document.getElementById('minPrice');
+        const maxPrice = document.getElementById('maxPrice');
+        const inStockFilter = document.getElementById('inStockFilter');
+        const outOfStockFilter = document.getElementById('outOfStockFilter');
+        const discountFilter = document.getElementById('discountFilter');
+        const applyFilters = document.getElementById('applyFilters');
+        const resetFilters = document.getElementById('resetFilters');
+        const sortSelect = document.getElementById('sortSelect');
+        const searchBtn = document.getElementById('searchBtn');
+
+        // Инициализация
+        function init() {
+            renderCategoryFilters();
+            renderProducts();
+            setupEventListeners();
+            updateCartUI();
+        }
+
+        // Рендер категорий для фильтров
+        function renderCategoryFilters() {
+            categoryFilters.innerHTML = '';
+            
+            categories.forEach(category => {
+                const label = document.createElement('label');
+                label.className = 'filter-option';
+                label.innerHTML = `
+                    <input type="radio" name="category" value="${category.id}" ${category.id === 'all' ? 'checked' : ''}>
+                    <span>${category.name}</span>
+                `;
+                categoryFilters.appendChild(label);
+            });
+        }
+
+        // Рендер продуктов
+        function renderProducts() {
+            productsGrid.innerHTML = '';
+            
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--gray);">По вашему запросу ничего не найдено</p>';
+                return;
+            }
+            
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                const finalPrice = product.discount > 0 
+                    ? Math.round(product.price * (100 - product.discount) / 100)
+                    : product.price;
+                
+                productCard.innerHTML = `
+                    <div class="product-img">
+                        ${product.image}
+                        ${product.discount > 0 ? `<div class="product-badge">-${product.discount}%</div>` : ''}
+                        ${!product.inStock ? `<div class="product-badge" style="background: #757575;">Нет в наличии</div>` : ''}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">${getCategoryName(product.category)}</div>
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-price">
+                            ${product.discount > 0 ? `<span style="text-decoration: line-through; color: var(--gray); font-size: 14px; margin-right: 5px;">${product.price} ₽</span>` : ''}
+                            ${finalPrice} ₽
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart" data-id="${product.id}" ${!product.inStock ? 'disabled' : ''}>
+                                <span>🛒</span>
+                                ${product.inStock ? 'В корзину' : 'Нет в наличии'}
+                            </button>
+                            <button class="wishlist">
+                                <span>❤️</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                productsGrid.appendChild(productCard);
+            });
+            
+            // Добавляем обработчики для кнопок "В корзину"
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.closest('.add-to-cart').getAttribute('data-id'));
+                    addToCart(productId);
+                });
+            });
+            
+            // Добавляем обработчики для кнопок "В избранное"
+            document.querySelectorAll('.wishlist').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.target.closest('.wishlist').classList.toggle('active');
+                });
+            });
+        }
+
+        // Получить название категории по ID
+        function getCategoryName(categoryId) {
+            const category = categories.find(c => c.id === categoryId);
+            return category ? category.name : 'Другое';
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Корзина
+            cartIcon.addEventListener('click', openCart);
+            closeCart.addEventListener('click', closeCartFunc);
+            overlay.addEventListener('click', closeCartFunc);
+            
+            // Поиск
+            searchInput.addEventListener('input', handleSearch);
+            searchBtn.addEventListener('click', handleSearch);
+            searchFilter.addEventListener('input', handleSearchFilter);
+            
+            // Фильтры
+            applyFilters.addEventListener('click', applyAllFilters);
+            resetFilters.addEventListener('click', resetAllFilters);
+            
+            // Сортировка
+            sortSelect.addEventListener('change', handleSortChange);
+            
+            // Категории
+            document.querySelectorAll('input[name="category"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    currentFilters.category = e.target.value;
+                    applyAllFilters();
+                });
+            });
+        }
+
+        // Функции корзины
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.discount > 0 ? Math.round(product.price * (100 - product.discount) / 100) : product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            
+            updateCartUI();
+            
+            // Анимация иконки корзины
+            cartIcon.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                cartIcon.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        function updateCartUI() {
+            // Обновляем счетчик корзины
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Обновляем содержимое корзины
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🛒</div>
+                        <p>Ваша корзина пуста</p>
+                    </div>
+                `;
+                cartTotal.textContent = '0 ₽';
+                return;
+            }
+            
+            let totalPrice = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="cart-item-img">${item.image}</div>
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">${item.price} ₽ × ${item.quantity} = ${itemTotal} ₽</div>
+                        <div class="cart-item-actions">
+                            <button class="quantity-btn" data-id="${item.id}" data-change="-1">-</button>
+                            <span class="quantity">${item.quantity}</span>
+                            <button class="quantity-btn" data-id="${item.id}" data-change="1">+</button>
+                            <button class="remove-item" data-id="${item.id}">🗑️</button>
+                        </div>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            cartTotal.textContent = `${totalPrice} ₽`;
+            
+            // Добавляем обработчики для кнопок в корзине
+            document.querySelectorAll('.quantity-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.getAttribute('data-id'));
+                    const change = parseInt(e.target.getAttribute('data-change'));
+                    updateQuantity(productId, change);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const productId = parseInt(e.target.getAttribute('data-id'));
+                    removeFromCart(productId);
+                });
+            });
+        }
+
+        function openCart() {
+            cartSidebar.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeCartFunc() {
+            cartSidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Функции фильтрации и поиска
+        function handleSearch() {
+            currentFilters.search = searchInput.value.toLowerCase();
+            applyAllFilters();
+        }
+
+        function handleSearchFilter() {
+            currentFilters.search = searchFilter.value.toLowerCase();
+            applyAllFilters();
+        }
+
+        function applyAllFilters() {
+            // Собираем все фильтры
+            currentFilters.minPrice = minPrice.value ? parseInt(minPrice.value) : null;
+            currentFilters.maxPrice = maxPrice.value ? parseInt(maxPrice.value) : null;
+            currentFilters.inStock = inStockFilter.checked;
+            currentFilters.outOfStock = outOfStockFilter.checked;
+            currentFilters.discount = discountFilter.checked;
+            
+            // Применяем фильтры
+            filteredProducts = products.filter(product => {
+                // Поиск по названию
+                if (currentFilters.search && !product.name.toLowerCase().includes(currentFilters.search)) {
+                    return false;
+                }
+                
+                // Фильтр по категории
+                if (currentFilters.category !== 'all' && product.category !== currentFilters.category) {
+                    return false;
+                }
+                
+                // Фильтр по цене
+                const finalPrice = product.discount > 0 
+                    ? Math.round(product.price * (100 - product.discount) / 100)
+                    : product.price;
+                    
+                if (currentFilters.minPrice && finalPrice < currentFilters.minPrice) {
+                    return false;
+                }
+                
+                if (currentFilters.maxPrice && finalPrice > currentFilters.maxPrice) {
+                    return false;
+                }
+                
+                // Фильтр по наличию
+                if (!currentFilters.inStock && product.inStock) {
+                    return false;
+                }
+                
+                if (!currentFilters.outOfStock && !product.inStock) {
+                    return false;
+                }
+                
+                // Фильтр по скидке
+                if (currentFilters.discount && product.discount === 0) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Применяем сортировку
+            applySorting();
+            
+            // Перерисовываем продукты
+            renderProducts();
+        }
+
+        function resetAllFilters() {
+            // Сбрасываем значения фильтров
+            searchInput.value = '';
+            searchFilter.value = '';
+            minPrice.value = '';
+            maxPrice.value = '';
+            inStockFilter.checked = true;
+            outOfStockFilter.checked = false;
+            discountFilter.checked = false;
+            
+            // Сбрасываем радио-кнопки категорий
+            document.querySelector('input[name="category"][value="all"]').checked = true;
+            
+            // Сбрасываем состояние фильтров
+            currentFilters = {
+                category: 'all',
+                minPrice: null,
+                maxPrice: null,
+                inStock: true,
+                outOfStock: false,
+                discount: false,
+                search: ''
+            };
+            
+            // Сбрасываем сортировку
+            sortSelect.value = 'default';
+            sortBy = 'default';
+            
+            // Применяем фильтры
+            applyAllFilters();
+        }
+
+        function handleSortChange(e) {
+            sortBy = e.target.value;
+            applySorting();
+            renderProducts();
+        }
+
+        function applySorting() {
+            switch(sortBy) {
+                case 'price_asc':
+                    filteredProducts.sort((a, b) => {
+                        const priceA = a.discount > 0 ? Math.round(a.price * (100 - a.discount) / 100) : a.price;
+                        const priceB = b.discount > 0 ? Math.round(b.price * (100 - b.discount) / 100) : b.price;
+                        return priceA - priceB;
+                    });
+                    break;
+                case 'price_desc':
+                    filteredProducts.sort((a, b) => {
+                        const priceA = a.discount > 0 ? Math.round(a.price * (100 - a.discount) / 100) : a.price;
+                        const priceB = b.discount > 0 ? Math.round(b.price * (100 - b.discount) / 100) : b.price;
+                        return priceB - priceA;
+                    });
+                    break;
+                case 'name_asc':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'name_desc':
+                    filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case 'popular':
+                    filteredProducts.sort((a, b) => {
+                        if (a.popular && !b.popular) return -1;
+                        if (!a.popular && b.popular) return 1;
+                        return 0;
+                    });
+                    break;
+                default:
+                    // Без сортировки или сортировка по умолчанию
+                    break;
+            }
+        }
+
+        // Запускаем приложение
+        init();
+    </script>
+</body>
+</html>
